@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<title>Five Nights at Jett's — Horror Edition</title>
+<link rel="stylesheet" href="css/horror.css"/>
+<script src="config.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/fabric.min.js"></script>
+</head>
+<body>
+<div id="app">
+
+  <!-- 3D MAIN MENU -->
+  <section id="menu-screen" class="screen active">
+    <canvas id="menu-3d"></canvas>
+    <div class="scanlines"></div>
+    <div class="vignette"></div>
+    <div class="menu-content">
+      <h1 class="title"><span>FIVE NIGHTS</span><br/>AT JETT'S</h1>
+      <div class="tagline">"YOUR FRIENDLY ROBOT IS ALWAYS HERE TO HELP... OR IS HE?"</div>
+      <div class="menu-buttons">
+        <button class="big-btn primary" id="btn-new">NEW GAME</button>
+        <button class="big-btn" id="btn-continue">CONTINUE</button>
+        <button class="big-btn" id="btn-settings">SETTINGS</button>
+        <button class="big-btn" id="btn-roster">ROBOTS</button>
+      </div>
+      <div class="night-picker" id="night-picker"></div>
+      <div class="hint">WASD move · Mouse look · E interact · Shift run · Mouse click to look · Touch / Gamepad supported</div>
+    </div>
+    <div class="badge" id="ai-badge">◉ CONNECTING...</div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game-screen" class="screen">
+    <div id="viewport">
+      <canvas id="scene"></canvas>
+      <div class="scanlines"></div><div class="vignette"></div><div class="noise"></div>
+      <div id="topbar">
+        <div><span>NIGHT</span><b id="hud-night">1</b></div>
+        <div><span>TIME</span><b id="hud-time">12:00 AM</b></div>
+        <div><span>POWER</span><b id="hud-power">100%</b></div>
+      </div>
+      <div id="power-bar"><div id="power-fill"></div></div>
+      <div id="crosshair">+</div>
+      <div id="interact" class="hidden"><kbd>E</kbd> <span id="interact-label">INTERACT</span></div>
+      <div id="cam-ui" class="hidden">
+        <div class="cam-head"><span id="cam-name">CAM 01</span><span class="rec">● REC</span></div>
+        <div class="cam-foot">SIGNAL STABLE · PRESS ESC TO LEAVE</div>
+      </div>
+      <div id="warning" class="hidden">DANGER — A ROBOT IS NEAR</div>
+      <button id="btn-terminal" title="Terminal (T)">⌨ TERMINAL</button>
+      <button id="btn-map" title="Map (M)">🗺 MAP</button>
+      <button id="btn-pause" title="Pause (ESC)">II</button>
+
+      <!-- touch controls -->
+      <div id="touch-controls">
+        <div id="touch-pad"><div id="stick"></div></div>
+        <div id="touch-buttons">
+          <button id="touch-interact">E</button><button id="touch-run">RUN</button>
+        </div>
+        <div id="look-pad"><span>DRAG TO LOOK</span></div>
+      </div>
+
+      <!-- 3D tool modal (Fabric rendered inside a 3D-styled frame) -->
+      <div id="tool-modal" class="modal hidden">
+        <div class="tool-frame">
+          <div class="tool-head"><span id="tool-title">TERMINAL</span><button id="tool-close">✕</button></div>
+          <canvas id="fabric-canvas" width="900" height="540"></canvas>
+          <div class="tool-foot" id="tool-foot">Drag cards · click panels</div>
+        </div>
+      </div>
+
+      <div id="pause-modal" class="modal hidden">
+        <div class="pause-box">
+          <h2>PAUSED</h2>
+          <button class="big-btn" id="btn-resume">RESUME</button>
+          <button class="big-btn" id="btn-save">SAVE</button>
+          <button class="big-btn" id="btn-quit">QUIT</button>
+        </div>
+      </div>
+
+      <div id="death-modal" class="modal hidden">
+        <div class="pause-box">
+          <h2 id="death-title">YOU DIED</h2>
+          <p id="death-line"></p>
+          <button class="big-btn primary" id="btn-retry">RETRY NIGHT</button>
+          <button class="big-btn" id="btn-death-menu">MENU</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- cutscene -->
+  <div id="cutscene" class="hidden">
+    <canvas id="cutscene-3d"></canvas>
+    <div class="scanlines"></div><div class="vignette"></div>
+    <div class="cut-overlay">
+      <div class="cut-night" id="cut-night">NIGHT 1</div>
+      <div class="cut-title" id="cut-title">FIRST SHIFT</div>
+      <div class="cut-line" id="cut-line"></div>
+      <button class="big-btn primary" id="cut-skip">SKIP CUTSCENE</button>
+    </div>
+  </div>
+
+  <!-- morining -->
+  <section id="morning-screen" class="screen">
+    <div class="scanlines"></div>
+    <div class="menu-content">
+      <h1 id="morning-title">NIGHT COMPLETE</h1>
+      <p id="morning-text"></p>
+      <button class="big-btn primary" id="btn-next">NEXT NIGHT</button>
+      <button class="big-btn" id="btn-morning-menu">MENU</button>
+    </div>
+  </section>
+
+  <!-- settings -->
+  <section id="settings-screen" class="screen">
+    <div class="settings-box">
+      <div class="tool-head"><span>SETTINGS</span><button id="settings-close">✕</button></div>
+      <div class="settings-grid">
+        <div><h3>GRAPHICS</h3>
+          <label>Quality <select id="set-quality"><option value="0.8">LOW</option><option value="1" selected>MEDIUM</option><option value="1.5">HIGH</option></select></label>
+          <label><input type="checkbox" id="set-scanlines" checked/> Scanlines</label>
+          <label><input type="checkbox" id="set-noise" checked/> Film grain</label>
+          <label>UI size <input type="range" id="set-ui" min="80" max="140" value="100"/></label>
+        </div>
+        <div><h3>CONTROLS</h3>
+          <label>Look sensitivity <input type="range" id="set-sens" min="20" max="200" value="100"/></label>
+          <label><input type="checkbox" id="set-touch" checked/> Show touch controls</label>
+          <p>Gamepad: Left stick move · Right stick look · A interact · B exit camera</p>
+        </div>
+        <div><h3>DIFFICULTY</h3>
+          <select id="set-diff"><option value="easy">EASY</option><option value="normal" selected>NORMAL</option><option value="hard">HARD</option></select>
+          <label><input type="checkbox" id="set-shake" checked/> Camera shake</label>
+          <label>Volume <input type="range" id="set-vol" min="0" max="100" value="80"/></label>
+        </div>
+      </div>
+      <button class="big-btn primary" id="settings-save">SAVE & RETURN</button>
+    </div>
+  </section>
+
+  <!-- roster -->
+  <div id="roster-modal" class="modal hidden">
+    <div class="roster-box">
+      <div class="tool-head"><span>ANIMATRONIC ROSTER</span><button id="roster-close">✕</button></div>
+      <div class="roster-grid" id="roster-grid"></div>
+    </div>
+  </div>
+
+</div>
+<script type="module" src="js/horror-main.js"></script>
+</body>
+</html>
