@@ -1,5 +1,9 @@
 # FIVE NIGHTS AT JETT'S — Horror Edition
 
+**Published by Jett's Studios** · Play in browser: **https://gostudios-real.github.io/Five-Nights-At-Jetts/** · Source: https://github.com/GoStudios-Real/Five-Nights-At-Jetts
+
+> The GitHub Pages build is a static demo — live Groq AI is not available there (no backend). The Windows exe and `npm start` provide full live AI with the server-side key.
+
 A free-roam 3D horror game. You are the night guard; walk the facility, watch the cameras, lock doors, and survive until 6 AM. Four animatronic robots — Jett, Jack, Willow and Rhys — hunt you. Getting caught triggers a 3D jumpscare and restarts the night.
 
 **"YOUR FRIENDLY ROBOT IS ALWAYS HERE TO HELP... OR IS HE?"**
