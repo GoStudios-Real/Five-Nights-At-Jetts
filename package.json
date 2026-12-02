@@ -1,0 +1,17 @@
+{
+  "name": "five-nights-at-jetts",
+  "version": "2.0.0",
+  "description": "Five Nights at Jett's — a 3D AI-powered robot horror game. YOUR FRIENDLY ROBOT IS ALWAYS HERE TO HELP... OR IS HE?",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
